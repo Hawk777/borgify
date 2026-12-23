@@ -49,9 +49,9 @@ pub(crate) fn read(prompt: &str) -> std::io::Result<String> {
 }
 
 /// Creates an inheritable pipe with a passphrase inside it.
-pub(crate) fn send_to_inheritable_pipe(passphrase: &str) -> std::io::Result<os_pipe::PipeReader> {
+pub(crate) fn send_to_inheritable_pipe(passphrase: &str) -> std::io::Result<std::io::PipeReader> {
 	// Create the pipe.
-	let (reader, mut writer) = os_pipe::pipe()?;
+	let (reader, mut writer) = std::io::pipe()?;
 
 	// Write the passphrase into the writer end.
 	writer.write_all(passphrase.as_bytes())?;
