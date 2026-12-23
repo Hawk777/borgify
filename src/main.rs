@@ -7,6 +7,7 @@ mod btrfs;
 mod check;
 mod config;
 mod passphrase;
+mod time;
 
 use nix::libc;
 use std::collections::hash_map::{Entry, HashMap};
@@ -32,6 +33,9 @@ enum Error {
 	/// An error occurred examining an archive root.
 	CheckArchiveRoot(PathBuf, std::io::Error),
 
+	/// An error occurred creating a timestamp.
+	Timestamp(std::io::Error),
+
 	/// An error occurred performing a backup.
 	Backup(String, backup::Error),
 }
@@ -46,6 +50,7 @@ impl Display for Error {
 			Self::CheckArchiveRoot(p, _) => {
 				write!(f, "error checking archive root directory {}", p.display())
 			}
+			Self::Timestamp(_) => "error establishing archive timestamp".fmt(f),
 			Self::Backup(a, _) => write!(f, "error backing up archive {a}"),
 		}
 	}
@@ -54,7 +59,10 @@ impl Display for Error {
 impl std::error::Error for Error {
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
-			Self::ConfigLoad(e) | Self::ReadPassphrase(e) | Self::CheckArchiveRoot(_, e) => Some(e),
+			Self::ConfigLoad(e)
+			| Self::ReadPassphrase(e)
+			| Self::CheckArchiveRoot(_, e)
+			| Self::Timestamp(e) => Some(e),
 			Self::ConfigParse(e) => Some(e),
 			Self::CheckRepository(_, e) => Some(e),
 			Self::Backup(_, e) => Some(e),
@@ -129,10 +137,11 @@ fn run() -> Result<ExitCode, Error> {
 	}
 
 	// Run the backup processes.
-	let timestamp_utc = chrono::Utc::now();
-	let timestamp_local = timestamp_utc.with_timezone(&chrono::Local);
-	let timestamp_utc = format!("{}", timestamp_utc.format("%FT%T"));
-	let timestamp_local = format!("{}", timestamp_local.format("%FT%T"));
+	let timestamp = time::now().map_err(Error::Timestamp)?;
+	let timestamp_utc = time::to_string(&time::to_utc(timestamp).map_err(Error::Timestamp)?)
+		.map_err(Error::Timestamp)?;
+	let timestamp_local = time::to_string(&time::to_local(timestamp).map_err(Error::Timestamp)?)
+		.map_err(Error::Timestamp)?;
 	let mut any_warnings = false;
 	for (name, archive) in &config.archives {
 		println!("===== Backing up archive {name} =====");
