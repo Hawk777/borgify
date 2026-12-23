@@ -29,3 +29,40 @@ version = "^1.0.152"
 
 [dependencies.serde_json]
 version = "^1.0.91"
+
+[lints.cargo]
+manual_readme = "warn"
+non_kebab_case_bins = "warn"
+non_kebab_case_features = "warn"
+non_kebab_case_packages = "warn"
+non_snake_case_features = "warn"
+non_snake_case_packages = "warn"
+
+[lints.clippy]
+# Warn on some groups of lints. Set their priority low so other overrides take
+# precedence.
+cargo = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+allow_attributes_without_reason = "warn"
+self_named_module_files = "warn"
+unused_trait_names = "warn"
+
+[lints.rust]
+macro_use_extern_crate = "warn"
+meta_variable_misuse = "warn"
+missing_copy_implementations = "warn"
+missing_debug_implementations = "warn"
+missing_docs = "warn"
+redundant_lifetimes = "warn"
+rust_2018_idioms = "warn"
+single_use_lifetimes = "warn"
+unit_bindings = "warn"
+unreachable_pub = "warn"
+unused_crate_dependencies = "warn"
+unused_import_braces = "warn"
+unused_lifetimes = "warn"
+unused_macro_rules = "warn"
+unused_qualifications = "warn"
+
+[lints.rustdoc]
+all = "warn"
