@@ -3,6 +3,7 @@ name = "borgify"
 version = "0.1.5"
 authors = ["Christopher Head <chead@chead.ca>"]
 edition = "2024"
+rust-version = "1.100.0"
 description = "An opinionated wrapper to run Borg backup"
 repository = "https://gitlab.com/Hawk777/borgify"
 license = "GPL-3.0-only"
