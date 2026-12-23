@@ -1,3 +1,7 @@
+//! Borgify is an opinionated wrapper to run [Borg backup](https://borgbackup.readthedocs.io/) on
+//! multiple source directories listed with a configuration file, with optional btrfs snapshotting
+//! to make backing up live filesystems safe.
+
 mod backup;
 mod btrfs;
 mod check;
