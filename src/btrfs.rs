@@ -136,7 +136,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 fn is_btrfs(f: impl AsFd) -> Result<bool> {
 	const BTRFS_SUPER_MAGIC: libc::__fsword_t = 0x9123683e;
 	let f = f.as_fd();
-	let mut stat_buf = std::mem::MaybeUninit::<libc::statfs>::uninit();
+	let mut stat_buf = MaybeUninit::<libc::statfs>::uninit();
 	// SAFETY:
 	// - f.as_raw_fd() is a valid file descriptor, as proven by f being of type BorrowedFd.
 	// - stat_buf.as_mut_ptr() is a valid pointer to memory of size to hold a statfs.
