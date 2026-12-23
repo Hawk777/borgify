@@ -184,7 +184,7 @@ impl<'raw> ParsedConfig<'raw> {
 fn test_deserialize_empty() {
 	const INPUT: &[u8] = br#"{"archives": {}}"#;
 	assert_eq!(
-		serde_json::from_slice::<Config>(INPUT).unwrap(),
+		serde_json::from_slice::<Config<'_>>(INPUT).unwrap(),
 		Config {
 			archives: BTreeMap::new(),
 			umask: default_umask(),
@@ -216,7 +216,7 @@ fn test_deserialize_two_archives() {
 			}
 		}"#;
 	assert_eq!(
-		serde_json::from_slice::<Config>(INPUT).unwrap(),
+		serde_json::from_slice::<Config<'_>>(INPUT).unwrap(),
 		Config {
 			archives: [
 				(
@@ -274,7 +274,7 @@ fn test_deserialize_partial_and_complete() {
 			}
 		}"#;
 	assert_eq!(
-		serde_json::from_slice::<Config>(INPUT).unwrap(),
+		serde_json::from_slice::<Config<'_>>(INPUT).unwrap(),
 		Config {
 			archives: [
 				(
@@ -323,7 +323,7 @@ fn test_deserialize_missing_info() {
 				}
 			}
 		}"#;
-	assert!(serde_json::from_slice::<Config>(INPUT).is_err());
+	assert!(serde_json::from_slice::<Config<'_>>(INPUT).is_err());
 }
 
 /// Tests deserializing an archive with an illegal pattern entry.
@@ -343,5 +343,5 @@ fn test_deserialize_bad_pattern() {
 				}
 			}
 		}"#;
-	assert!(serde_json::from_slice::<Config>(INPUT).is_err());
+	assert!(serde_json::from_slice::<Config<'_>>(INPUT).is_err());
 }

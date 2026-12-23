@@ -91,7 +91,7 @@ impl std::error::Error for Error {
 struct FormattableSlice<'a>(&'a [u8]);
 
 impl LowerHex for FormattableSlice<'_> {
-	fn fmt(&self, f: &mut Formatter) -> Result<(), std::fmt::Error> {
+	fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), std::fmt::Error> {
 		for b in self.0 {
 			write!(f, "{b:02x}")?;
 		}
@@ -128,7 +128,7 @@ fn openat(
 /// On success, returns whether any warnings were generated.
 fn run_with_root(
 	archive_name: &str,
-	archive: &config::Archive,
+	archive: &config::Archive<'_>,
 	timestamp_utc: &str,
 	timestamp_local: &str,
 	passphrase: Option<&str>,
@@ -290,7 +290,7 @@ impl Snapshot {
 /// On success, returns whether any warnings were generated.
 fn do_snapshot(
 	archive_name: &str,
-	archive: &config::Archive,
+	archive: &config::Archive<'_>,
 	timestamp_utc: &str,
 	timestamp_local: &str,
 	passphrase: Option<&str>,
@@ -331,7 +331,7 @@ fn do_snapshot(
 /// On success, returns whether any warnings were generated.
 pub fn run(
 	archive_name: &str,
-	archive: &config::Archive,
+	archive: &config::Archive<'_>,
 	timestamp_utc: &str,
 	timestamp_local: &str,
 	passphrase: Option<&str>,

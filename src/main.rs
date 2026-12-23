@@ -108,7 +108,7 @@ fn run() -> Result<ExitCode, Error> {
 
 	// Load the config file.
 	let config = std::fs::read("/etc/borgify.json").map_err(Error::ConfigLoad)?;
-	let config: config::Config = serde_json::from_slice(&config).map_err(Error::ConfigParse)?;
+	let config: config::Config<'_> = serde_json::from_slice(&config).map_err(Error::ConfigParse)?;
 
 	// Check all the archives, collecting passwords for each one that needs one.
 	let passphrases: HashMap<&str, Option<String>> = {

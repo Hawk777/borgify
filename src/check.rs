@@ -156,7 +156,7 @@ fn handle_output(mut stderr: impl BufRead) -> Result<(), Error> {
 		if stderr.read_line(&mut line_buffer)? == 0 {
 			break;
 		}
-		let line: StderrLine = serde_json::from_str(&line_buffer)?;
+		let line: StderrLine<'_> = serde_json::from_str(&line_buffer)?;
 		match line {
 			StderrLine::LogMessage {
 				message_id: Some(MessageId::PassphraseWrong),
