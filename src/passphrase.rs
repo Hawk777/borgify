@@ -79,5 +79,6 @@ fn test_send_to_inheritable_pipe() {
 	let mut reader = send_to_inheritable_pipe(PASSPHRASE).expect("send_to_inheritable_pipe failed");
 	let mut buffer = vec![];
 	let actual = reader.read_to_end(&mut buffer).expect("read failed");
+	assert_eq!(actual, PASSPHRASE.as_bytes().len());
 	assert_eq!(buffer, PASSPHRASE.as_bytes());
 }
