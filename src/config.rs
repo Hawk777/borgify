@@ -94,7 +94,7 @@ impl<'raw> ParsedArchive<'raw> {
 					return Err(D::Error::invalid_value(
 						serde::de::Unexpected::Str(pattern),
 						&"Borg pattern specification starting with +, -, !, or P",
-					))
+					));
 				}
 			}
 		}

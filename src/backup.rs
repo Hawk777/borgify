@@ -2,7 +2,7 @@
 
 use super::{btrfs, config};
 use nix::libc;
-use std::ffi::{c_int, CStr, CString, OsStr};
+use std::ffi::{CStr, CString, OsStr, c_int};
 use std::fmt::{Display, Formatter, LowerHex};
 use std::fs::File;
 use std::os::unix::ffi::OsStrExt as _;

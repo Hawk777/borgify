@@ -1,7 +1,7 @@
 //! Support for reading a passphrase from the terminal with echoing disabled.
 
 use nix::libc::{self, fcntl};
-use std::ffi::{c_char, c_int, CString};
+use std::ffi::{CString, c_char, c_int};
 use std::io::Write as _;
 use std::os::unix::io::{AsFd as _, AsRawFd as _};
 
@@ -9,7 +9,7 @@ use std::os::unix::io::{AsFd as _, AsRawFd as _};
 const RPP_REQUIRE_TTY: c_int = 0x02;
 
 #[link(name = ":libbsd.so.0")]
-extern "C" {
+unsafe extern "C" {
 	fn readpassphrase(
 		prompt: *const c_char,
 		buf: *mut c_char,
