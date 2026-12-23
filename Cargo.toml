@@ -7,6 +7,8 @@ rust-version = "1.100.0"
 description = "An opinionated wrapper to run Borg backup"
 repository = "https://gitlab.com/Hawk777/borgify"
 license = "GPL-3.0-only"
+keywords = ["backup", "borg", "btrfs", "snapshot"]
+categories = ["command-line-utilities", "filesystem"]
 
 [dependencies.chrono]
 default-features = false
