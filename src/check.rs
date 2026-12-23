@@ -309,7 +309,7 @@ pub fn run(repository: &str, passphrase: Option<&str>, umask: u16) -> Result<(),
 	// If the result was an I/O error or invalid JSON, the child process may not have finished yet,
 	// so try to clean up by killing it.
 	match ret {
-		Err(Error::Spawn(_)) | Err(Error::Json(_)) => {
+		Err(Error::Spawn(_) | Error::Json(_)) => {
 			// Best effort attempt at cleaning up; if the kill attempt fails, there’s not much
 			// useful we can do (and it might have failed because the child died anyway, in which
 			// case no problem).
