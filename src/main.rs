@@ -81,7 +81,7 @@ fn check_repository_and_query_passphrase(
 				pw = Some(
 					passphrase::read(&format!("Passphrase for repository {repository}:"))
 						.map_err(Error::ReadPassphrase)?,
-				)
+				);
 			}
 			Err(e) => break Err(Error::CheckRepository(repository.to_owned(), e)),
 		}
