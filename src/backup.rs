@@ -267,8 +267,7 @@ impl Snapshot {
 					// shouldn’t do anything else to it; instead, just increment “i” and try
 					// generating a new name.
 					eprintln!(
-						"WARNING: Snapshot {} already exists; trying another name",
-						snapshot_name
+						"WARNING: Snapshot {snapshot_name} already exists; trying another name"
 					);
 					any_warnings = true;
 				}
