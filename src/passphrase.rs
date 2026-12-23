@@ -29,7 +29,7 @@ pub fn read(prompt: &str) -> std::io::Result<String> {
 	let ret = unsafe {
 		readpassphrase(
 			prompt.as_ptr(),
-			buffer.as_mut_ptr() as *mut c_char,
+			buffer.as_mut_ptr().cast(),
 			buffer.len(),
 			RPP_REQUIRE_TTY,
 		)
