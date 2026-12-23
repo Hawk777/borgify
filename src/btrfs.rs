@@ -191,7 +191,7 @@ pub fn create_snapshot(
 	// SAFETY: name is the active union member.
 	unsafe { &mut args.identifier.name[..dest_name.len()] }.copy_from_slice(dest_name.as_bytes());
 	// SAFETY: The passed-in parameter is locally constructed properly.
-	unsafe { ioctl::snap_create_v2(dest_parent.as_fd().as_raw_fd(), &args as *const _) }?;
+	unsafe { ioctl::snap_create_v2(dest_parent.as_fd().as_raw_fd(), &raw const args) }?;
 
 	Ok(())
 }
@@ -204,10 +204,10 @@ pub fn delete_subvolume(parent: impl AsFd, subvolume: impl AsFd) -> Result<()> {
 	// Make the subvolume writeable, which is a prerequisite for a non-root user to delete it.
 	let mut flags = 0_u64;
 	// SAFETY: This is a read-only ioctl.
-	unsafe { ioctl::subvol_get_flags(subvolume.as_raw_fd(), &mut flags as *mut _) }?;
+	unsafe { ioctl::subvol_get_flags(subvolume.as_raw_fd(), &raw mut flags) }?;
 	flags &= !ioctl::SUBVOL_RDONLY;
 	// SAFETY: The flags are exactly the old flags, minus the read-only flag.
-	unsafe { ioctl::subvol_set_flags(subvolume.as_raw_fd(), &flags as *const _) }?;
+	unsafe { ioctl::subvol_set_flags(subvolume.as_raw_fd(), &raw const flags) }?;
 
 	// Get subvolume info.
 	let mut info = MaybeUninit::<ioctl::GetSubvolInfoArgs>::uninit();
@@ -227,7 +227,7 @@ pub fn delete_subvolume(parent: impl AsFd, subvolume: impl AsFd) -> Result<()> {
 		},
 	};
 	// SAFETY: The parameter is of the proper type and properly populated.
-	unsafe { ioctl::snap_destroy_v2(parent.as_raw_fd(), &args as *const _) }?;
+	unsafe { ioctl::snap_destroy_v2(parent.as_raw_fd(), &raw const args) }?;
 
 	Ok(())
 }
