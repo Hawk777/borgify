@@ -220,7 +220,7 @@ struct Snapshot {
 	pub parent: File,
 
 	/// The file descriptor of the snapshot itself.
-	pub snapshot_fd: File,
+	pub fd: File,
 }
 
 impl Snapshot {
@@ -245,7 +245,7 @@ impl Snapshot {
 			let snapshot_name = format!("{:x}", FormattableSlice(&hash));
 			match btrfs::create_snapshot(source, &parent, &snapshot_name) {
 				Ok(()) => {
-					let snapshot_fd = openat(
+					let fd = openat(
 						&parent,
 						CString::new(snapshot_name)
 							.expect("hex-encoded hash contains embedded NUL"),
@@ -256,7 +256,7 @@ impl Snapshot {
 					return Ok(Self {
 						warnings: any_warnings,
 						parent,
-						snapshot_fd,
+						fd,
 					});
 				}
 				Err(btrfs::Error::Syscall(e)) if e.kind() == std::io::ErrorKind::AlreadyExists => {
@@ -279,7 +279,7 @@ impl Snapshot {
 
 	/// Deletes a snapshot.
 	fn delete(self) -> Result<(), Error> {
-		btrfs::delete_subvolume(self.parent, self.snapshot_fd).map_err(Error::SnapshotDelete)
+		btrfs::delete_subvolume(self.parent, self.fd).map_err(Error::SnapshotDelete)
 	}
 }
 
@@ -306,7 +306,7 @@ fn do_snapshot(
 		timestamp_utc,
 		timestamp_local,
 		passphrase,
-		&snapshot.snapshot_fd,
+		&snapshot.fd,
 		umask,
 	);
 
