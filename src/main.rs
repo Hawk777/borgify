@@ -54,11 +54,9 @@ impl Display for Error {
 impl std::error::Error for Error {
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
-			Self::ConfigLoad(e) => Some(e),
+			Self::ConfigLoad(e) | Self::ReadPassphrase(e) | Self::CheckArchiveRoot(_, e) => Some(e),
 			Self::ConfigParse(e) => Some(e),
-			Self::ReadPassphrase(e) => Some(e),
 			Self::CheckRepository(_, e) => Some(e),
-			Self::CheckArchiveRoot(_, e) => Some(e),
 			Self::Backup(_, e) => Some(e),
 		}
 	}

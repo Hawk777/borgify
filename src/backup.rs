@@ -76,12 +76,11 @@ impl std::error::Error for Error {
 	fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
 		match self {
 			Self::ErrorStatus | Self::UnknownExitCode(_) | Self::Signal(_) | Self::Unknown => None,
-			Self::OpenArchiveRoot(e) => Some(e),
-			Self::OpenArchiveRootParent(e) => Some(e),
-			Self::OpenSnapshot(e) => Some(e),
-			Self::SnapshotCreate(e) => Some(e),
-			Self::SnapshotDelete(e) => Some(e),
-			Self::Spawn(e) => Some(e),
+			Self::OpenArchiveRoot(e)
+			| Self::OpenArchiveRootParent(e)
+			| Self::OpenSnapshot(e)
+			| Self::Spawn(e) => Some(e),
+			Self::SnapshotCreate(e) | Self::SnapshotDelete(e) => Some(e),
 		}
 	}
 }
@@ -319,8 +318,7 @@ fn do_snapshot(
 		(Ok(any_warnings_running_backup), Ok(())) => {
 			Ok(snapshot_warnings || any_warnings_running_backup)
 		}
-		(Ok(_), Err(e)) => Err(e),
-		(Err(e), Ok(())) => Err(e),
+		(Ok(_), Err(e)) | (Err(e), Ok(())) => Err(e),
 		// If both failed, the error from doing the backup is more important.
 		(Err(backup_error), Err(_)) => Err(backup_error),
 	}
