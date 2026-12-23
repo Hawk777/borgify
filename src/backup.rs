@@ -13,7 +13,7 @@ use std::process::Command;
 
 /// The errors that can occur.
 #[derive(Debug)]
-pub enum Error {
+pub(crate) enum Error {
 	/// The archive root location cannot be opened.
 	OpenArchiveRoot(std::io::Error),
 
@@ -326,7 +326,7 @@ fn do_snapshot(
 /// Performs a backup.
 ///
 /// On success, returns whether any warnings were generated.
-pub fn run(
+pub(crate) fn run(
 	archive_name: &str,
 	archive: &config::Archive<'_>,
 	timestamp_utc: &str,

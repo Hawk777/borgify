@@ -8,7 +8,7 @@ use std::path::Path;
 
 /// Information about one archive.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
-pub struct Archive<'raw> {
+pub(crate) struct Archive<'raw> {
 	/// The requested compression level.
 	pub compression: Cow<'raw, str>,
 
@@ -28,7 +28,7 @@ pub struct Archive<'raw> {
 
 /// The complete configuration.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Config<'raw> {
+pub(crate) struct Config<'raw> {
 	/// The requested archives.
 	pub archives: BTreeMap<Cow<'raw, str>, Archive<'raw>>,
 

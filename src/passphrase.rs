@@ -22,7 +22,7 @@ unsafe extern "C" {
 ///
 /// # Panics
 /// This function panics of `prompt` contains an embedded NUL.
-pub fn read(prompt: &str) -> std::io::Result<String> {
+pub(crate) fn read(prompt: &str) -> std::io::Result<String> {
 	let prompt = CString::new(prompt).expect("prompt contains embedded NUL");
 	let mut buffer = vec![0_u8; 1024];
 	// SAFETY: Prompt is a valid CString. Buffer and its length are passed properly.
@@ -49,7 +49,7 @@ pub fn read(prompt: &str) -> std::io::Result<String> {
 }
 
 /// Creates an inheritable pipe with a passphrase inside it.
-pub fn send_to_inheritable_pipe(passphrase: &str) -> std::io::Result<os_pipe::PipeReader> {
+pub(crate) fn send_to_inheritable_pipe(passphrase: &str) -> std::io::Result<os_pipe::PipeReader> {
 	// Create the pipe.
 	let (reader, mut writer) = os_pipe::pipe()?;
 

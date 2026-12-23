@@ -11,7 +11,7 @@ use std::process::{Command, Stdio};
 
 /// The possible errors from checking a repository.
 #[derive(Debug)]
-pub enum Error {
+pub(crate) enum Error {
 	/// A passphrase is needed and was not provided, or the provided passphrase was incorrect.
 	Passphrase,
 
@@ -274,7 +274,7 @@ fn test_handle_output_invalid_json() {
 
 /// Tries to examine a repository and verify that it exists and is accessible with a given
 /// passphrase.
-pub fn run(repository: &str, passphrase: Option<&str>, umask: u16) -> Result<(), Error> {
+pub(crate) fn run(repository: &str, passphrase: Option<&str>, umask: u16) -> Result<(), Error> {
 	// If no passphrase is provided, then use an arbitrary passphrase. If it fails, it will fail
 	// with an “incorrect passphrase” error, which is exactly what we want when a passphrase is
 	// required and was not given. If the repository is unencrypted, then it will succeed because

@@ -13,32 +13,32 @@ mod ioctl {
 	const MAGIC: u8 = 0x94;
 
 	/// The maximum length of the name of a subvolume.
-	pub const SUBVOL_NAME_MAX: usize = 4039;
+	pub(super) const SUBVOL_NAME_MAX: usize = 4039;
 
 	/// The maximum length of the name of a subvolume used in another place.
-	pub const VOL_NAME_MAX: usize = 255;
+	pub(super) const VOL_NAME_MAX: usize = 255;
 
 	/// The size of a UUID used with btrfs ioctls.
-	pub const UUID_SIZE: usize = 16;
+	pub(super) const UUID_SIZE: usize = 16;
 
 	/// A flag to [`snap_create_v2`] to make the new subvolume read-only.
-	pub const SUBVOL_RDONLY: u64 = 1 << 1;
+	pub(super) const SUBVOL_RDONLY: u64 = 1 << 1;
 
 	/// A flag to [`snap_destroy_v2`] to find the subvolume to destroy by subvolume ID rather than
 	/// by name.
-	pub const SUBVOL_SPEC_BY_ID: u64 = 1 << 4;
+	pub(super) const SUBVOL_SPEC_BY_ID: u64 = 1 << 4;
 
 	/// A representation of a timestamp in a btrfs ioctl.
 	#[derive(Default)]
 	#[repr(C)]
-	pub struct Timespec {
+	pub(super) struct Timespec {
 		pub sec: u64,
 		pub nsec: u32,
 	}
 
 	/// The identification of an object on which to operate, used as part of [`ArgsV2`].
 	#[repr(C)]
-	pub union ArgsV2Identifier {
+	pub(super) union ArgsV2Identifier {
 		pub name: [u8; SUBVOL_NAME_MAX + 1],
 		pub devid: u64,
 		pub subvolid: u64,
@@ -46,7 +46,7 @@ mod ioctl {
 
 	/// A parameter structure used by many btrfs ioctls.
 	#[repr(C)]
-	pub struct ArgsV2 {
+	pub(super) struct ArgsV2 {
 		pub fd: i64,
 		pub transid: u64,
 		pub flags: u64,
@@ -56,7 +56,7 @@ mod ioctl {
 
 	/// A parameter structure used by the subvolume-get-info ioctl.
 	#[repr(C)]
-	pub struct GetSubvolInfoArgs {
+	pub(super) struct GetSubvolInfoArgs {
 		pub treeid: u64,
 		pub name: [u8; VOL_NAME_MAX + 1],
 		pub parent_id: u64,
@@ -86,7 +86,7 @@ mod ioctl {
 
 /// An error that can occur when operating on a btrfs filesystem.
 #[derive(Debug)]
-pub enum Error {
+pub(crate) enum Error {
 	/// A specified path is on a non-btrfs filesystem.
 	NotBtrfs,
 
@@ -130,7 +130,7 @@ impl From<std::io::Error> for Error {
 }
 
 /// A result type whose error type is [`Error`].
-pub type Result<T> = std::result::Result<T, Error>;
+pub(crate) type Result<T> = std::result::Result<T, Error>;
 
 /// Checks whether a given file handle refers to a something on a Btrfs filesystem.
 fn is_btrfs(f: impl AsFd) -> Result<bool> {
@@ -158,7 +158,7 @@ fn is_subvolume(f: &File) -> Result<bool> {
 }
 
 /// Creates a snapshot.
-pub fn create_snapshot(
+pub(crate) fn create_snapshot(
 	source: &File,
 	dest_parent: impl AsFd,
 	dest_name: impl AsRef<OsStr>,
@@ -197,7 +197,7 @@ pub fn create_snapshot(
 }
 
 /// Deletes a subvolume.
-pub fn delete_subvolume(parent: impl AsFd, subvolume: impl AsFd) -> Result<()> {
+pub(crate) fn delete_subvolume(parent: impl AsFd, subvolume: impl AsFd) -> Result<()> {
 	let parent = parent.as_fd();
 	let subvolume = subvolume.as_fd();
 
