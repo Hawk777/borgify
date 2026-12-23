@@ -134,7 +134,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// Checks whether a given file handle refers to a something on a Btrfs filesystem.
 fn is_btrfs(f: impl AsFd) -> Result<bool> {
-	const BTRFS_SUPER_MAGIC: libc::__fsword_t = 0x9123683e;
+	const BTRFS_SUPER_MAGIC: libc::__fsword_t = 0x9123_683e;
 	let f = f.as_fd();
 	let mut stat_buf = MaybeUninit::<libc::statfs>::uninit();
 	// SAFETY:
