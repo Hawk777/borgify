@@ -187,6 +187,7 @@ fn test_deserialize_empty() {
 		serde_json::from_slice::<Config>(INPUT).unwrap(),
 		Config {
 			archives: BTreeMap::new(),
+			umask: default_umask(),
 		}
 	);
 }
@@ -222,7 +223,7 @@ fn test_deserialize_two_archives() {
 					Cow::Borrowed("foo"),
 					Archive {
 						compression: Cow::Borrowed("lzma"),
-						repository: Cow::Borrowed(Path::new("/path/to/foo/repo")),
+						repository: Cow::Borrowed("/path/to/foo/repo"),
 						root: Cow::Borrowed(Path::new("/path/to/foo/archive/root")),
 						btrfs_snapshot: false,
 						patterns: Vec::new(),
@@ -232,7 +233,7 @@ fn test_deserialize_two_archives() {
 					Cow::Borrowed("bar"),
 					Archive {
 						compression: Cow::Borrowed("lzma"),
-						repository: Cow::Borrowed(Path::new("/path/to/bar/repo")),
+						repository: Cow::Borrowed("/path/to/bar/repo"),
 						root: Cow::Borrowed(Path::new("/path/to/bar/archive/root")),
 						btrfs_snapshot: true,
 						patterns: vec![Cow::Borrowed("+pattern1")],
@@ -241,6 +242,7 @@ fn test_deserialize_two_archives() {
 			]
 			.into_iter()
 			.collect(),
+			umask: default_umask(),
 		}
 	);
 }
@@ -279,7 +281,7 @@ fn test_deserialize_partial_and_complete() {
 					Cow::Borrowed("foo"),
 					Archive {
 						compression: Cow::Borrowed("lz4"),
-						repository: Cow::Borrowed(Path::new("/path/to/default/repo")),
+						repository: Cow::Borrowed("/path/to/default/repo"),
 						root: Cow::Borrowed(Path::new("/path/to/foo/archive/root")),
 						btrfs_snapshot: false,
 						patterns: Vec::new(),
@@ -289,7 +291,7 @@ fn test_deserialize_partial_and_complete() {
 					Cow::Borrowed("bar"),
 					Archive {
 						compression: Cow::Borrowed("lzma"),
-						repository: Cow::Borrowed(Path::new("/path/to/bar/repo")),
+						repository: Cow::Borrowed("/path/to/bar/repo"),
 						root: Cow::Borrowed(Path::new("/path/to/bar/archive/root")),
 						btrfs_snapshot: true,
 						patterns: vec![Cow::Borrowed("+pattern1")],
@@ -298,6 +300,7 @@ fn test_deserialize_partial_and_complete() {
 			]
 			.into_iter()
 			.collect(),
+			umask: default_umask(),
 		}
 	);
 }
