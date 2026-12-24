@@ -7,6 +7,7 @@ mod btrfs;
 mod check;
 mod config;
 mod passphrase;
+mod random;
 mod time;
 
 use nix::libc;

@@ -1,11 +1,10 @@
 //! Actually performs a backup.
 
-use super::{btrfs, config};
+use super::{btrfs, config, random::get_random};
 use nix::libc;
 use std::ffi::{CStr, CString, OsStr, c_int};
 use std::fmt::{Display, Formatter, LowerHex};
 use std::fs::File;
-use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::fs::OpenOptionsExt as _;
 use std::os::unix::io::{AsFd as _, AsRawFd as _};
 use std::os::unix::prelude::*;
@@ -22,6 +21,9 @@ pub(crate) enum Error {
 
 	/// The created snapshot cannot be opened.
 	OpenSnapshot(std::io::Error),
+
+	/// An error occurred reading random bytes.
+	GetRandom(std::io::Error),
 
 	/// An error occurred creating a btrfs snapshot.
 	SnapshotCreate(btrfs::Error),
@@ -59,6 +61,7 @@ impl Display for Error {
 				"error opening archive root’s parent directory".fmt(f)
 			}
 			Self::OpenSnapshot(_) => "error opening created btrfs snapshot".fmt(f),
+			Self::GetRandom(_) => "error obtaining random bytes".fmt(f),
 			Self::SnapshotCreate(_) => "error creating btrfs snapshot".fmt(f),
 			Self::SnapshotDelete(_) => "error deleting btrfs snapshot".fmt(f),
 			Self::Spawn(_) => "failed to spawn Borg executable".fmt(f),
@@ -78,6 +81,7 @@ impl std::error::Error for Error {
 			Self::ErrorStatus | Self::UnknownExitCode(_) | Self::Signal(_) | Self::Unknown => None,
 			Self::OpenArchiveRoot(e)
 			| Self::OpenArchiveRootParent(e)
+			| Self::GetRandom(e)
 			| Self::OpenSnapshot(e)
 			| Self::Spawn(e) => Some(e),
 			Self::SnapshotCreate(e) | Self::SnapshotDelete(e) => Some(e),
@@ -227,22 +231,18 @@ impl Snapshot {
 	/// Creates a btrfs snapshot at a sibling location to the source path, with a generated name.
 	///
 	/// On success, returns whether any warnings were generated, and the path to the snapshot.
-	fn create(source: &File, hash_seed: &[u8]) -> Result<Self, Error> {
+	fn create(source: &File) -> Result<Self, Error> {
 		// Open the parent directory of the archive root.
 		let parent =
 			openat(source, c"..", libc::O_DIRECTORY, 0).map_err(Error::OpenArchiveRootParent)?;
 
-		// Try to create a “randomly” (actually an SHA256 of a seed value and a counter) named
-		// subvolume, repeatedly, until we don’t collide with an existing name.
+		// Try to create a randomly named subvolume, repeatedly, until we don’t collide with an
+		// existing name.
 		let mut any_warnings = false;
-		let mut hash_base = hmac_sha256::Hash::new();
-		hash_base.update(hash_seed);
-		let hash_base = hash_base;
-		for i in u64::MIN..=u64::MAX {
-			let mut hash = hash_base;
-			hash.update(i.to_le_bytes());
-			let hash = hash.finalize();
-			let snapshot_name = format!("{:x}", FormattableSlice(&hash));
+		let mut snapshot_name_bytes = [0_u8; 32];
+		loop {
+			get_random(&mut snapshot_name_bytes).map_err(Error::GetRandom)?;
+			let snapshot_name = format!("{:x}", FormattableSlice(&snapshot_name_bytes));
 			match btrfs::create_snapshot(source, &parent, &snapshot_name) {
 				Ok(()) => {
 					let fd = openat(
@@ -274,7 +274,6 @@ impl Snapshot {
 				Err(e) => return Err(Error::SnapshotCreate(e)),
 			}
 		}
-		panic!("tried 2⁶⁴ filenames without finding a nonexistent one, which is impossible");
 	}
 
 	/// Deletes a snapshot.
@@ -296,7 +295,7 @@ fn do_snapshot(
 	umask: u16,
 ) -> Result<bool, Error> {
 	// Create a snapshot at a unique path which is a sibling to the root.
-	let snapshot = Snapshot::create(archive_root, archive.root.as_os_str().as_bytes())?;
+	let snapshot = Snapshot::create(archive_root)?;
 	let snapshot_warnings = snapshot.warnings;
 
 	// Run the backup using the snapshot as the archive root.
