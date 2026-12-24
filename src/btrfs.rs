@@ -29,11 +29,24 @@ mod ioctl {
 	pub(super) const SUBVOL_SPEC_BY_ID: u64 = 1 << 4;
 
 	/// A representation of a timestamp in a btrfs ioctl.
-	#[derive(Default)]
 	#[repr(C)]
 	pub(super) struct Timespec {
 		pub sec: u64,
 		pub nsec: u32,
+	}
+
+	/// A representation of a timestamp in a btrfs ioctl, including explicit padding.
+	///
+	/// This type is used because the official Btrfs documentation states that all ioctl parameters
+	/// should be fully bytewise-zeroed before use (other than fields intentionally given nonzero
+	/// values), but Rust does not provide a reasonable way to guarantee the contents of padding.
+	/// Therefore, the best way to achieve the zeroing is to avoid having any padding at all.
+	#[derive(Default)]
+	#[repr(C)]
+	pub(super) struct TimespecPadded {
+		pub sec: u64,
+		pub nsec: u32,
+		pub padding: u32,
 	}
 
 	/// The identification of an object on which to operate, used as part of [`ArgsV2`].
@@ -70,10 +83,10 @@ mod ioctl {
 		pub otransid: u64,
 		pub stransid: u64,
 		pub rtransid: u64,
-		pub ctime: Timespec,
-		pub otime: Timespec,
-		pub stime: Timespec,
-		pub rtime: Timespec,
+		pub ctime: TimespecPadded,
+		pub otime: TimespecPadded,
+		pub stime: TimespecPadded,
+		pub rtime: TimespecPadded,
 		pub reserved: [u64; 8],
 	}
 
@@ -198,6 +211,9 @@ pub(crate) fn create_snapshot(
 
 /// Deletes a subvolume.
 pub(crate) fn delete_subvolume(parent: impl AsFd, subvolume: impl AsFd) -> Result<()> {
+	// Sanity check.
+	const { assert!(size_of::<ioctl::Timespec>() == size_of::<ioctl::TimespecPadded>()) }
+
 	let parent = parent.as_fd();
 	let subvolume = subvolume.as_fd();
 
